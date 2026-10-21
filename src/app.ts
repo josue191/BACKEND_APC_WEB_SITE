@@ -47,13 +47,20 @@ app.use(cors({
     // Autoriser les requêtes sans origine (comme Postman ou les outils serveurs)
     if (!origin) return callback(null, true);
     
-    // Autoriser explicitement le domaine principal en production, même si le .env est mal configuré
-    if (allowedOrigins.indexOf(origin) !== -1 || origin.includes('agri-peaceandchild.org')) {
-      callback(null, true);
-    } else {
-      console.log(`CORS blocked for origin: ${origin}`);
-      callback(new Error('Not allowed by CORS'));
+    // Vérifier si l'origine est dans la liste autorisée
+    if (allowedOrigins.indexOf(origin) !== -1) {
+      return callback(null, true);
     }
+    
+    // Autoriser tout sous-domaine de agri-peaceandchild.org (avec et sans www)
+    if (origin.endsWith('.agri-peaceandchild.org') ||
+        origin === 'agri-peaceandchild.org' ||
+        origin === 'www.agri-peaceandchild.org') {
+      return callback(null, true);
+    }
+    
+    console.log(`CORS blocked for origin: ${origin}`);
+    callback(new Error('Not allowed by CORS'));
   },
   credentials: true
 }));

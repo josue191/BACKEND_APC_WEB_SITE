@@ -26,7 +26,7 @@ export class CreateServiceDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(50)
+  @MaxLength(100)
   iconName?: string;
 
   @IsOptional()
@@ -64,7 +64,7 @@ export class UpdateServiceDto {
   @IsOptional() @IsString() @MaxLength(100) slug?: string;
   @IsOptional() @IsString() description?: string;
   @IsOptional() @IsString() descriptionEn?: string;
-  @IsOptional() @IsString() @MaxLength(50) iconName?: string;
+  @IsOptional() @IsString() @MaxLength(100) iconName?: string;
   @IsOptional() @IsString() @Matches(/^#[0-9A-Fa-f]{6}$/) colorHex?: string;
   @IsOptional()
   @ValidateIf(o => o.mainImage !== '' && o.mainImage !== null && o.mainImage !== undefined)
