@@ -65,7 +65,7 @@ export class News {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column()
+  @Column({ type: 'varchar', length: 500 })
   title!: string;
 
   @Column({ unique: true })

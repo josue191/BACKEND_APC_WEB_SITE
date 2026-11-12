@@ -1,9 +1,10 @@
-import { IsString, IsNotEmpty, IsOptional, IsArray, IsBoolean, IsEnum, IsNumber, IsDateString } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsArray, IsBoolean, IsEnum, IsNumber, IsDateString, MaxLength } from 'class-validator';
 import { NewsStatus } from '@/entities/news.entity';
 
 export class CreateNewsDto {
   @IsString()
   @IsNotEmpty({ message: 'Le titre est requis' })
+  @MaxLength(500, { message: 'Le titre ne doit pas dépasser 500 caractères' })
   title!: string;
 
   @IsString()
@@ -60,7 +61,7 @@ export class CreateNewsDto {
 }
 
 export class UpdateNewsDto {
-  @IsOptional() @IsString() title?: string;
+  @IsOptional() @IsString() @MaxLength(500, { message: 'Le titre ne doit pas dépasser 500 caractères' }) title?: string;
   @IsOptional() @IsString() slug?: string;
   @IsOptional() @IsString() excerpt?: string;
   @IsOptional() @IsString() content?: string;
