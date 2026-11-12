@@ -36,6 +36,9 @@ dotenv.config();
 
 const app: Application = express();
 
+// IMPORTANT: Configuration pour reverse proxy (cPanel/Passenger)
+app.set('trust proxy', 1);
+
 // 1. Sécurité (Helmet)
 app.use(helmet());
 

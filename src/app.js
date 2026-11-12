@@ -30,6 +30,8 @@ import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from '@/config/swagger.config';
 dotenv.config();
 const app = express();
+// IMPORTANT: Configuration pour reverse proxy (cPanel/Passenger)
+app.set('trust proxy', 1);
 // 1. Sécurité (Helmet)
 app.use(helmet());
 // 2. CORS
