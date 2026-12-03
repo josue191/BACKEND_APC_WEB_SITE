@@ -69,8 +69,8 @@ app.use(cors({
 }));
 
 // 3. Body Parser
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '75mb' }));
+app.use(express.urlencoded({ extended: true, limit: '75mb' }));
 
 // 3.5. Static files for uploads (soumissions)
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads'), {
