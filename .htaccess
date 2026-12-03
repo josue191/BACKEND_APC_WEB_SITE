@@ -1,8 +1,16 @@
-# Configuration Apache pour supporter les téléchargements de fichiers jusqu'à 75MB
+# Configuration Apache/Passenger pour supporter les téléchargements de fichiers jusqu'à 70MB
 # Nécessaire pour les soumissions d'appels d'offres
 
 # Augmenter la limite de taille de corps de requête Apache (75MB en octets)
 LimitRequestBody 78643200
 
-# Timeout augmenté pour les uploads lents (5 minutes)
-TimeOut 300
+# Timeout Apache augmenté pour les uploads lents (10 minutes)
+TimeOut 600
+
+# Timeout Passenger pour les requêtes Node.js (10 minutes)
+# Évite que Passenger coupe la connexion pendant le traitement d'un gros upload
+<IfModule mod_passenger.c>
+    PassengerMaxRequestTime 600
+    PassengerRequestTimeout 600
+    PassengerMaxRequestQueueTime 600
+</IfModule>
