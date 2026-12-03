@@ -11,8 +11,10 @@ export class SubmissionController {
   private tenderRepository = AppDataSource.getRepository(Tender);
 
   submit = async (req: Request, res: Response, next: NextFunction) => {
+    const startTime = Date.now();
     try {
       console.log('=== Soumission appel d\'offres ===');
+      console.log('Début de la soumission à:', new Date().toISOString());
       console.log('Body:', req.body);
       console.log('Files:', req.files);
 
@@ -21,29 +23,41 @@ export class SubmissionController {
 
       // Validation des champs requis
       if (!companyName || !contactName || !email || !tenderId) {
+        console.log('Validation échouée: champs requis manquants');
         return ResponseUtil.badRequest(res, 'Champs requis manquants');
       }
 
-      // Récupérer l'appel d'offres pour connaître le mode de soumission
+      console.log('Récupération de l\'appel d\'offres...');
       const tender = await this.tenderRepository.findOneBy({ id: tenderId });
       if (!tender) {
+        console.log('Appel d\'offres introuvable:', tenderId);
         return ResponseUtil.notFound(res, 'Appel d\'offres introuvable');
       }
+      console.log('Appel d\'offres trouvé:', tender.title);
 
       // Validation des fichiers requis selon le mode de soumission
       const isSingleMode = tender.submissionMode === 'single';
+      console.log('Mode de soumission:', isSingleMode ? 'single' : 'standard');
 
       if (isSingleMode) {
         // Mode single: seul offreTechnique est requis (contient le dossier complet)
         if (!files?.['offreTechnique']) {
+          console.log('Validation échouée: dossier complet manquant');
           return ResponseUtil.badRequest(res, 'Le dossier complet est requis');
         }
       } else {
         // Mode standard: offreTechnique et offreFinanciere sont requis
         if (!files?.['offreTechnique'] || !files?.['offreFinanciere']) {
+          console.log('Validation échouée: fichiers technique/financier manquants');
           return ResponseUtil.badRequest(res, 'Les fichiers technique et financier sont requis');
         }
       }
+
+      console.log('Fichiers reçus:', {
+        offreTechnique: files?.['offreTechnique']?.[0]?.size,
+        offreFinanciere: files?.['offreFinanciere']?.[0]?.size,
+        documentAdministratif: files?.['documentAdministratif']?.[0]?.size,
+      });
 
       // Générer les URLs pour les fichiers locaux
       const baseUrl = process.env.BASE_URL || 'https://api.agri-peaceandchild.org';
@@ -57,6 +71,7 @@ export class SubmissionController {
         ? `${baseUrl}/uploads/submissions/${files['documentAdministratif'][0].filename}`
         : null;
 
+      console.log('Création de la soumission en base de données...');
       const submission = this.repository.create({
         companyName,
         contactName,
@@ -70,9 +85,11 @@ export class SubmissionController {
         status: 'pending' as any, // Statut par défaut
       });
 
-      console.log('Submission créée:', submission);
-
+      console.log('Sauvegarde de la soumission...');
       const result = await this.repository.save(submission);
+
+      const duration = Date.now() - startTime;
+      console.log('Soumission réussie en', duration, 'ms');
       console.log('Submission sauvegardée:', result);
 
       // Fire-and-forget email notification
@@ -94,7 +111,8 @@ export class SubmissionController {
 
       return ResponseUtil.created(res, 'Offre soumise avec succès', result);
     } catch (error) {
-      console.error('Erreur soumission appel d\'offres:', error);
+      const duration = Date.now() - startTime;
+      console.error('Erreur soumission appel d\'offres après', duration, 'ms:', error);
       next(error);
     }
   };
